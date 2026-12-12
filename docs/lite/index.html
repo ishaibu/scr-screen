@@ -230,7 +230,8 @@ font-variant-numeric:tabular-nums;padding:7px 8px;border:1px solid var(--line);b
 <div class="foot">
   <p><b>How it is calculated.</b> SCR = short-circuit MVA ÷ plant rating P (MW, or MVA on the MVA basis). WSCR = Σ(SCMVAᵢ × Pᵢ) ÷ (ΣPᵢ)², assuming the plants in a group are fully interacting (ERCOT/NERC; NERC describes it on both the MW and the MVA basis). Max size (largest plant before a weak flag) = SCMVA ÷ weak threshold. Condenser MVA = max(0, P × target SCR − SCMVA) × (X″d + Xt), assuming the condenser is at the point of interconnection. Default flag bands follow HVDC planning practice (IEEE Std 1204-1997); there is no universal weak-grid threshold.</p>
   <p><b>Screening only.</b> Results do not replace interconnection studies, detailed positive-sequence or EMT analysis, or the transmission provider's requirements. SCR-based metrics assume grid-following inverters and do not replace the inverter manufacturer's minimum SCR. Cost screening excludes network upgrades, which are often the largest interconnection cost.</p>
-  <p>To calculate short-circuit MVA from a network model, scan every bus, and compare methods, use the full <a href="https://github.com/ishaibu/scr-screen" target="_blank" rel="noopener">SCR-Screen</a> tool. Created by Shaibu Ibrahim, P.E. · MIT License.</p>
+  <p>To calculate short-circuit MVA from a network model, scan every bus, and compare methods, use the full <a href="https://github.com/ishaibu/scr-screen" target="_blank" rel="noopener">SCR-Screen</a> tool.</p>
+  <p class="cite">Screening only · SCR-Screen v0.7.0 · Developed by Shaibu Ibrahim, P.E. · Cite: <a href="https://doi.org/10.5281/zenodo.23130832" target="_blank" rel="noopener">doi:10.5281/zenodo.23130832</a> · MIT</p>
 </div>
 
 </div>

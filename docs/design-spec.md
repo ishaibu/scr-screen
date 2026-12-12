@@ -3,8 +3,8 @@
 | Item | Value |
 |---|---|
 | Author | Shaibu Ibrahim, P.E. |
-| Status | Current through v0.6.1 |
-| Last updated | 2026-11-15 |
+| Status | Current through v0.7.0 |
+| Last updated | 2026-12-12 |
 | License | MIT |
 
 ---
@@ -30,7 +30,7 @@ SCR-Screen is an open-source Python tool that screens **system strength** at the
 ### 1.2 Out of scope (as of v0.5)
 
 - **Not a substitute for interconnection studies.** SCR-based metrics are screening indicators only. Weak-grid behavior is system- and equipment-specific and may require positive-sequence and EMT studies.
-- EMT simulation. Interconnection studies must use equipment-specific EMT models (NERC, 2023); SCR-Screen's EMT triage (v0.4) lists the situations that call for them; it does not decide whether a study is required.
+- EMT simulation. For interconnection studies, NERC (2023) recommends equipment-specific EMT models; SCR-Screen's EMT triage (v0.4) lists the situations that call for them; it does not decide whether a study is required.
 - Retirement scenarios and queue build-out; PSS/E `.raw` import (planned).
 - Frequency-domain metrics (impedance scans, Q/V sensitivity).
 - **Network upgrade costs** (thermal, voltage, stability). These need power flow and interconnection-queue studies.
@@ -211,7 +211,7 @@ Plant size; weak and very-weak thresholds; and, with cost screening, target SCR,
 2. **Results CSV/JSON** (`--out`), including the largest plant before a weak flag.
 3. **Cost CSV** (`--cost-out`).
 4. **Console summary.**
-5. **Dashboard** (`scan --dashboard`, v0.5): the scan report's content as a single self-contained file with a sidebar of views (Overview, Network map, Rankings, Charts, Groups, N-1 outages, EMT study triage, Cost screening, Method comparison, Method & assumptions), inputs that stay in place, the weakest locations, and the details of a selected bus (including Thévenin R, X, \|Z\| in ohms, X/R and fault current, intact and worst N-1). Search, flagged-only filter and sorting in the rankings; map colored by SCR, N-1 SCR or EMT priority; print (all views) and CSV download of the values shown. From v0.6: map fitted to the screen with zoom and pan; one chart with intact and N-1 SCR and the largest size; on tablets and phones the views in a top row with an "All" list, and on phones folded inputs and a swipeable row of summary cards.
+5. **Dashboard** (`scan --dashboard`, v0.5): the scan report's content as a single self-contained file with a sidebar of views (Overview, Network map, Rankings, Charts, Groups, N-1 outages, EMT study triage, Cost screening, Method comparison, Method & assumptions), inputs that stay in place, the weakest locations, and the details of a selected bus (including Thévenin R, X, \|Z\| in ohms, X/R and fault current, intact and worst N-1). Search, flagged-only filter and sorting in the rankings; map colored by SCR, N-1 SCR or EMT priority; print (all views) and CSV download of the values shown. From v0.6: map fitted to the screen with zoom and pan; one chart with intact and N-1 SCR and the largest size; on tablets and phones the views in a top row with an "All" list, and on phones folded inputs and the summary cards two per row (a swipeable row until v0.7.0).
 6. **EMT triage report** (`triage --report`): printable HTML with a summary and one data sheet per POI; `triage --out` writes CSV (one row per POI and condition) or JSON.
 
 ---

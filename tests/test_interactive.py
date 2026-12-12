@@ -35,7 +35,7 @@ def test_interactive_report_is_still_self_contained():
     html = render_html(scan_like(), interactive={"plant_mw": 100, "compare": None})
     assert "<script src" not in html and "<link" not in html
     assert "http://" not in html.replace("http://www.w3.org/2000/svg", "")
-    assert "https://" not in html
+    assert "https://" not in html.replace("https://doi.org/10.5281/zenodo.23130832", "")  # the citation link is a link, not a resource
 
 
 def test_comparison_counts_flag_differences():

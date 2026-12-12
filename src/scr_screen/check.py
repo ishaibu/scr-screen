@@ -110,7 +110,12 @@ def check_network(net) -> CheckReport:
     labels = [bus_label(net, b) for b in live]
     if len(set(labels)) != len(labels):
         rep.add(INFO, "report", "Bus names are not unique, so reports label buses by model index (position in the file, from 0).")
-    if "geo" in net.bus.columns and net.bus.loc[live, "geo"].notna().all():
+    from .netmap import _edges, _ieee39_numbers, _is_drawing
+    has_geo = "geo" in net.bus.columns and net.bus.loc[live, "geo"].notna().all()
+    drawing = has_geo and all(_is_drawing(net.bus.at[b, "geo"]) for b in live)
+    if not drawing and _ieee39_numbers(net, list(live), _edges(net, set(live))):
+        rep.add(INFO, "report", "The network is the IEEE 39-bus system: the map will use the shared one-line drawing.")
+    elif has_geo:
         rep.add(INFO, "report", "All buses have coordinates: the map will use them.")
     else:
         rep.add(INFO, "report", "Not all buses have coordinates: the map will use an automatic layout.")

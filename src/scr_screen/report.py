@@ -36,11 +36,27 @@ DISCLAIMER = (
     "minimum SCR rating."
 )
 
+AUTHOR = "Shaibu Ibrahim, P.E."
+LICENSE = "MIT"
+
+
+def suite_footer() -> str:
+    """The suite's one-line footer (HTML): scope, version, author, a clickable DOI and the license."""
+    from . import __doi__, __version__
+    cite = (f"Cite: <a href='https://doi.org/{__doi__}'>doi:{__doi__}</a>" if __doi__
+            else "Cite: see the repository's CITATION.cff")
+    return f"Screening only · SCR-Screen v{__version__} · Developed by {AUTHOR} · {cite} · {LICENSE}"
+
+
 CSS = """
 :root{--bg:#fff;--fg:#1d2939;--muted:#667085;--line:#e4e7ec;--card:#f8f9fb;
 --vw:#d92d20;--wk:#dc6803;--ok:#079455;--vwbg:#fef3f2;--wkbg:#fffaeb;--okbg:#ecfdf3;--accent:#0a9396;--hl:#fff7e6}
-@media (prefers-color-scheme:dark){:root{--bg:#101828;--fg:#f2f4f7;--muted:#98a2b3;--line:#344054;
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101828;--fg:#f2f4f7;--muted:#98a2b3;--line:#344054;
 --card:#1d2939;--vwbg:#3b1512;--wkbg:#3a2508;--okbg:#0b3321;--hl:#2a2010}}
+:root[data-theme=dark]{--bg:#101828;--fg:#f2f4f7;--muted:#98a2b3;--line:#344054;
+--card:#1d2939;--vwbg:#3b1512;--wkbg:#3a2508;--okbg:#0b3321;--hl:#2a2010;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
+footer.suite{margin-top:10px}footer.suite a{color:var(--accent)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
 .wrap{max-width:1040px;margin:0 auto;padding:32px 24px 48px}
@@ -142,7 +158,8 @@ animation:pop .45s ease-out both;transition:fill .3s}
 @keyframes pop{0%{transform:scale(0)}70%{transform:scale(1.3)}100%{transform:scale(1)}}
 @keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(2.6);opacity:0}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-@media print{body{font-size:12px}.wrap{padding:0}h2{break-after:avoid}.gbox,.card,.row,tr{break-inside:avoid}
+@media print{:root,:root[data-theme=dark]{--bg:#fff;--fg:#1d2939;--muted:#667085;--line:#e4e7ec;--card:#f8f9fb;--vwbg:#fef3f2;--wkbg:#fffaeb;--okbg:#ecfdf3;--hl:#fff7e6;color-scheme:light}
+body{font-size:12px}.wrap{padding:0}h2{break-after:avoid}.gbox,.card,.row,tr{break-inside:avoid}
 .slider{display:none}*{animation:none!important;transition:none!important}
 *{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
 @media (max-width:640px){.row{grid-template-columns:90px 1fr 96px}}
@@ -705,6 +722,7 @@ def render_html(result: ScreeningResult, title: str = "SCR-Screen report",
     parts.append("<footer>References: NERC Reliability Guideline, Integrating Inverter-Based "
                  "Resources into Low Short Circuit Strength Systems (2017); NERC White Paper, "
                  "Short-Circuit Modeling and System Strength (2018).</footer>")
+    parts.append(f"<footer class='suite'>{suite_footer()}</footer>")
     if live:
         cfg = {"vw": vw, "wk": wk, "mw": mw0, "maxLabels": 8, "unit": str(interactive.get("unit", "MW"))}
         if cost:

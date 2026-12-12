@@ -164,7 +164,7 @@ def test_dashboard_keeps_everything_in_the_report(tmp_path, capsys):
     for key, label, _ in VIEWS:
         assert f"data-view='{key}'" in d, label
     assert d.count("<svg") == r.count("<svg") and d.count("id='mw-num'") == 1
-    assert "http://" not in re.sub(r"http://www\.w3\.org/\d+/svg", "", d) and "https://" not in d   # self-contained
+    assert "http://" not in re.sub(r"http://www\.w3\.org/\d+/svg", "", d) and "https://" not in d.replace("https://doi.org/10.5281/zenodo.23130832", "")   # self-contained (citation link only)
 
 
 def test_dashboard_does_not_change_the_report_or_results(tmp_path):

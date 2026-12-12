@@ -3,6 +3,22 @@
 All notable changes to SCR-Screen are recorded here.
 The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
 
+## [0.7.0] - 2026-12-12
+
+Theme switch, citation footer and shared network drawing. No calculation changed: every result is the same as in v0.6.1.
+
+### Added
+- **Auto / Light / Dark switch** at the top of the dashboard (also on phones). Auto follows the device setting; Light and Dark are remembered in that browser. Printing always uses the light theme.
+- **Citation footer** on the dashboard (at the foot of every view), the HTML report, the EMT triage report and SCR-Screen Lite: "Screening only · SCR-Screen v0.7.0 · Developed by Shaibu Ibrahim, P.E. · Cite: doi:10.5281/zenodo.23130832 · MIT", with the DOI as a link to the Zenodo record.
+- **PyPI badge** in the README.
+- **Release workflow** (`.github/workflows/release.yml`): publishing a GitHub release checks the tag against the package version, runs the tests, builds the package and uploads it to PyPI with Trusted Publishing (no stored token).
+
+### Changed
+- **Network map of the IEEE 39-bus system:** when a network is the IEEE 39-bus system (bus names 1–39 and its 46 branches) and does not carry its own one-line drawing, the map uses the shared one-line drawing (`data/layout_ieee39.yaml`) instead of the network's coordinates or an automatic layout. The bundled examples already used it, so their maps do not change; a case loaded straight from pandapower (`pandapower.networks.case39()`) is now drawn the same way.
+- **Phones: summary cards two per row**, all visible, instead of a row to swipe (the cards off-screen were easy to miss).
+- The HTML reports print in the light theme even when the device is in dark mode.
+- Design notes: EMT model wording now says NERC's March 2023 guideline *recommends* equipment-specific EMT models (a reliability guideline is not a requirement).
+
 ## [0.6.1] - 2026-11-15
 
 ### Fixed

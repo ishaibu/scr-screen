@@ -1,6 +1,7 @@
 # SCR-Screen
 
 [![tests](https://github.com/ishaibu/scr-screen/actions/workflows/tests.yml/badge.svg)](https://github.com/ishaibu/scr-screen/actions/workflows/tests.yml)
+[![PyPI](https://img.shields.io/pypi/v/scr-screen)](https://pypi.org/project/scr-screen/)
 [![Python](https://img.shields.io/badge/python-3.10%E2%80%933.13-blue)](https://pypi.org/project/scr-screen/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-green)](https://github.com/ishaibu/scr-screen/blob/main/LICENSE)
 [![Interactive demo](https://img.shields.io/badge/demo-open%20in%20browser-0a9396)](https://ishaibu.github.io/scr-screen/demo/)
@@ -179,7 +180,7 @@ scr-screen scan ieee39_assumed.json --plant-mw 1500 --groups ieee39_groups_examp
 </p>
 
 - **Views**, each with a count of what needs attention: Overview, Network map, Rankings, Charts, Groups, N-1 outages, EMT study triage, Cost screening, Method comparison, Method & assumptions. A view appears only when the scan has that content. On a computer they are in a sidebar; on a tablet or phone they are in a row along the top, with an **All** button that lists every view.
-- **Inputs that stay in place:** plant size and the weak and very-weak thresholds; the cost inputs are in the Cost screening view. On a phone the inputs fold into one line (tap **Edit** to change them) and the summary cards become a row you can swipe. Everything recalculates as in the report.
+- **Inputs that stay in place:** plant size and the weak and very-weak thresholds; the cost inputs are in the Cost screening view. On a phone the inputs fold into one line (tap **Edit** to change them) and the summary cards show two per row, all visible. Everything recalculates as in the report.
 - **Overview:** the network map beside the weakest locations (lowest SCR in any condition shown). Click a bus on the map, in the list, in the chart or in the rankings for its details: SCR intact and under the worst single outage, short-circuit MVA, fault current, largest size before a weak flag, the Thévenin impedance (R + jX in ohms, X/R) intact and N-1, the worst outage, and why it has its EMT priority.
 - **Network map** fits the screen; zoom with +, − and Fit, by pinching, or by scrolling (Ctrl + scroll on the Overview), and drag to move. Color it by SCR (intact), N-1 SCR, or EMT study priority. Every flagged bus pulses; the weakest are labeled.
 - **Charts:** one chart per bus with the SCR intact (bar), the SCR under the worst single outage (◆) and the largest plant before a weak flag, ordered weakest first or by any of these.
@@ -400,6 +401,7 @@ Every formula is covered by automated tests with hand-calculated expected values
 - **v0.5.0** (November 2026): dashboard (`scan --dashboard`): the scan as a one-screen application with views, bus details and Thévenin data; transformer and generator impedances converted to the bus voltage base; verification V6.
 - **v0.6.0** (November 2026): group N-1 WSCR, group hosting capacity, interaction factors and editable member sizes; dashboard map that fits the screen with zoom and pan, one chart with intact and N-1 SCR, phone and tablet layout with an All-views menu; every flagged bus pulses.
 - **v0.6.1** (November 2026): dashboard chart threshold lines colored and labeled with their values.
+- **v0.7.0** (December 2026): Auto / Light / Dark switch in the dashboard; a citation footer with a clickable DOI on the dashboard, both reports and SCR-Screen Lite; the IEEE 39-bus system is always drawn with the shared one-line drawing; releases are uploaded to PyPI by GitHub Actions (Trusted Publishing). No calculation changed.
 
 **Planned** (priorities may change with user feedback; suggest yours in [Issues](https://github.com/ishaibu/scr-screen/issues))
 

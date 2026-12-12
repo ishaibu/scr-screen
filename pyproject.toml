@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "scr-screen"
-version = "0.6.1"
+version = "0.7.0"
 description = "Short-circuit ratio (SCR/WSCR) screening for inverter-based resource interconnection"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -48,7 +48,7 @@ notebook = ["ipykernel"]
 where = ["src"]
 
 [tool.setuptools.package-data]
-scr_screen = ["data/*.json", "data/*.csv"]
+scr_screen = ["data/*.json", "data/*.csv", "data/*.yaml"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

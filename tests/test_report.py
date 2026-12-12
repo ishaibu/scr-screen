@@ -49,7 +49,7 @@ def test_user_text_is_escaped():
 
 def test_self_contained_no_external_resources(result):
     html = render_html(result)
-    assert "http://" not in html and "https://" not in html
+    assert "http://" not in html and "https://" not in html.replace("https://doi.org/10.5281/zenodo.23130832", "")  # citation link only
     assert "<link" not in html and "<script" not in html
 
 

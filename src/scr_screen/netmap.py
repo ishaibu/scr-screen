@@ -177,8 +177,54 @@ def _source_buses(net) -> set[int]:
     return src
 
 
+# Branches of the IEEE 39-bus (New England) test system, by bus number (lines and transformers).
+IEEE39_BRANCHES = frozenset({
+    (1, 2), (1, 39), (2, 3), (2, 25), (2, 30), (3, 4), (3, 18), (4, 5), (4, 14), (5, 6), (5, 8), (6, 7),
+    (6, 11), (6, 31), (7, 8), (8, 9), (9, 39), (10, 11), (10, 13), (10, 32), (11, 12), (12, 13), (13, 14),
+    (14, 15), (15, 16), (16, 17), (16, 19), (16, 21), (16, 24), (17, 18), (17, 27), (19, 20), (19, 33),
+    (20, 34), (21, 22), (22, 23), (22, 35), (23, 24), (23, 36), (25, 26), (25, 37), (26, 27), (26, 28),
+    (26, 29), (28, 29), (29, 38)})
+
+
+def _shared_ieee39_layout() -> dict[int, tuple[float, float]]:
+    """Bus number -> (x, y) from the suite's shared one-line drawing (data/layout_ieee39.yaml).
+
+    The file's y axis points down; the map's coordinates point up, so y is negated. The file is read
+    line by line (``  <bus>: [x, y]``) so no YAML library is needed.
+    """
+    import re
+    from importlib.resources import files
+
+    text = files("scr_screen").joinpath("data/layout_ieee39.yaml").read_text(encoding="utf-8")
+    out = {}
+    for m in re.finditer(r"^\s+(\d+):\s*\[\s*([-\d.]+)\s*,\s*([-\d.]+)\s*\]", text, re.M):
+        out[int(m.group(1))] = (float(m.group(2)), -float(m.group(3)))
+    return out
+
+
+def _ieee39_numbers(net, buses, edges) -> dict | None:
+    """Bus index -> IEEE 39 bus number, if this network is the IEEE 39-bus system; else None.
+
+    Matched by bus names 1-39 and the exact set of 46 branches, so a modified or different
+    39-bus network is never drawn with this layout.
+    """
+    if len(buses) != 39:
+        return None
+    num = {}
+    for b in buses:
+        try:
+            num[b] = int(float(str(net.bus.at[b, "name"]).strip()))
+        except (TypeError, ValueError):
+            return None
+    if sorted(num.values()) != list(range(1, 40)):
+        return None
+    pairs = {tuple(sorted((num[a], num[b]))) for a, b, _ in edges if a in num and b in num}
+    return num if pairs == IEEE39_BRANCHES else None
+
+
 def _positions(net, buses, edges):
-    """Use the network's coordinates if every bus has them; else auto-layout."""
+    """Use the network's one-line drawing if it has one; the suite's shared drawing for the
+    IEEE 39-bus system; the network's own coordinates; else an automatic layout."""
     coords = {}
     if "geo" in net.bus.columns:
         for b in buses:
@@ -187,10 +233,17 @@ def _positions(net, buses, edges):
                 coords = {}
                 break
             coords[b] = xy
+    drawing = bool(coords) and all(_is_drawing(net.bus.at[b, "geo"]) for b in buses)
+    if coords and len({c for c in coords.values()}) > 1 and drawing:
+        return coords, ("Bus positions follow a one-line drawing of this network; they are a drawing, "
+                        "not geographic.")
+    num = _ieee39_numbers(net, buses, edges)
+    if num:
+        shared = _shared_ieee39_layout()
+        return ({b: shared[n] for b, n in num.items()},
+                "Bus positions follow the shared one-line drawing of the IEEE 39-bus system; "
+                "they are a drawing, not geographic.")
     if coords and len({c for c in coords.values()}) > 1:
-        if all(_is_drawing(net.bus.at[b, "geo"]) for b in buses):
-            return coords, ("Bus positions follow a one-line drawing of this network; they are a drawing, "
-                            "not geographic.")
         return coords, "Bus positions from the network's own coordinates."
 
     import networkx as nx

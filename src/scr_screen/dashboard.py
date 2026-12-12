@@ -24,6 +24,8 @@ import re
 from html import escape
 from pathlib import Path
 
+from .report import suite_footer
+
 # view key -> (sidebar label, section titles that belong to it (prefix match))
 VIEWS = [
     ("overview", "Overview", ()),
@@ -40,7 +42,16 @@ VIEWS = [
 
 DASH_CSS = """
 :root{--page:#eef1f4;--side:#0b3b3d;--side-on:#0f5356;--side-fg:#cfe6e6}
-@media (prefers-color-scheme:dark){:root{--page:#0b1220;--side:#06282a;--side-on:#0c4447}}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--page:#0b1220;--side:#06282a;--side-on:#0c4447}}
+:root[data-theme=dark]{--page:#0b1220;--side:#06282a;--side-on:#0c4447}
+.theme{display:inline-flex;border:1px solid var(--line);border-radius:7px;overflow:hidden;flex:none}
+.theme button{font:inherit;font-size:13px;padding:6px 10px;border:0;background:var(--bg);color:var(--fg);cursor:pointer}
+.theme button+button{border-left:1px solid var(--line)}
+.theme button[aria-pressed=true]{background:var(--accent);color:#fff;font-weight:600}
+.theme button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.dright{display:flex;gap:8px;align-items:center;flex-wrap:wrap;flex:0 1 auto;justify-content:flex-end}
+.pfoot{padding:10px 22px 16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px}
+.pfoot a{color:var(--accent)}
 body.dash{background:var(--page)}
 .app{display:grid;grid-template-columns:224px minmax(0,1fr);min-height:100vh}
 .side{position:sticky;top:0;height:100vh;overflow:auto;background:var(--side);color:var(--side-fg);display:flex;flex-direction:column;padding:18px 0 0;z-index:6}
@@ -62,7 +73,7 @@ padding:9px 18px;border:0;border-left:3px solid transparent;background:none;colo
 .main{min-width:0;display:flex;flex-direction:column}
 .dtop{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
 .dhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:10px 22px}
-.dhead header{border:0;padding:0;display:block;min-width:0}
+.dhead header{border:0;padding:0;display:block;min-width:0;flex:1 1 380px}
 .dhead h1{font-size:18px}.dhead .meta{display:none}
 .dbtns{display:flex;gap:8px;flex-wrap:wrap}
 .dbtn,.dash .whatif button{font:inherit;font-size:13px;padding:6px 11px;border-radius:7px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
@@ -203,6 +214,8 @@ background:linear-gradient(90deg,rgba(11,59,61,0),var(--side) 42%);font:inherit;
 .dhead h1{font-size:16px;line-height:1.3}
 .dhead .sub{font-size:12px;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .dbtns{display:none}
+.theme button{font-size:12px;padding:5px 8px}
+.pfoot{padding:10px 14px 14px}
 .ctlsum{display:flex;justify-content:space-between;align-items:center;gap:8px;width:calc(100% - 28px);margin:0 14px 10px;
 font:inherit;font-size:14px;text-align:left;padding:9px 12px;border:0;border-radius:10px;background:var(--card);color:var(--fg);cursor:pointer}
 .ctlsum b{font-weight:600}.ctlsum .ed{color:var(--accent);font-weight:600;white-space:nowrap}
@@ -210,10 +223,10 @@ font:inherit;font-size:14px;text-align:left;padding:9px 12px;border:0;border-rad
 .dctl .slider{flex-direction:column;align-items:stretch}
 .dctl .slider input[type=range]{max-width:none;min-width:0}
 .dctl .whatif .wrow{flex-wrap:wrap}
-.kpis{padding:10px 0 0 14px}
-.kpis .cards{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding:0 14px 4px 0;scrollbar-width:none}
-.kpis .cards::-webkit-scrollbar{display:none}
-.kpis .card,body:not(.v-overview) .kpis .card{flex:0 0 auto;min-width:118px;scroll-snap-align:start;padding:7px 10px}
+/* phones: every summary card visible, two per row (nothing hidden off-screen) */
+.kpis{padding:10px 14px 0}
+.kpis .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.kpis .card,body:not(.v-overview) .kpis .card{min-width:0;padding:7px 10px}
 .kpis .card .v,body:not(.v-overview) .kpis .card .v{font-size:19px}
 .kpis .card .k{font-size:10px}.kpis .card .sub{font-size:11.5px}
 .views{padding-top:10px}
@@ -226,7 +239,8 @@ font:inherit;font-size:14px;text-align:left;padding:9px 12px;border:0;border-rad
 .zhint{display:none}
 }
 @media print{
-body.dash{background:#fff}.app{display:block}.side,.dbtns,.tools,.dctl,.ctlsum,.mapzoom,.zhint,.mc-tools,.mc-more,.sheet,.dim{display:none!important}
+:root,:root[data-theme=dark]{--page:#fff}
+body.dash{background:#fff}.app{display:block}.side,.dbtns,.theme,.tools,.dctl,.ctlsum,.mapzoom,.zhint,.mc-tools,.mc-more,.sheet,.dim{display:none!important}
 .dtop{position:static;border:0}.dhead .meta{display:block}
 .view{display:block!important;break-before:auto}.panel{border:0;padding:0;margin-top:18px}
 .ov{display:block}.sidep{display:none}.v-overview .mapp .legend span{display:inline}
@@ -235,6 +249,9 @@ body.dash{background:#fff}.app{display:block}.side,.dbtns,.tools,.dctl,.ctlsum,.
 tr.res.flt-hide{display:table-row!important}
 }
 """
+
+THEME_BOOT = ("<script>try{var t=localStorage.getItem('scr-theme');if(t==='light'||t==='dark')"
+              "document.documentElement.setAttribute('data-theme',t);}catch(e){}</script>")
 
 DASH_SCRIPT = r"""
 (function(){
@@ -544,6 +561,17 @@ var first=(location.hash||'').slice(1).replace(/[^a-z0-9]/g,'');
 show(q('.nav button[data-view="'+first+'"]')?first:'overview',true);
 select(sel,false); filter(); refresh(); layout();
 if(window.ResizeObserver&&wrap) new ResizeObserver(function(){labelSize();}).observe(wrap);
+
+// ---- color theme: Auto follows the device; Light and Dark are remembered in this browser ----
+function setTheme(t,save){
+  if(t==='light'||t==='dark') document.documentElement.setAttribute('data-theme',t);
+  else {t='auto'; document.documentElement.removeAttribute('data-theme');}
+  qa('.theme button').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.theme===t));});
+  if(save){try{if(t==='auto') localStorage.removeItem('scr-theme'); else localStorage.setItem('scr-theme',t);}catch(e){}}
+}
+var t0='auto'; try{t0=localStorage.getItem('scr-theme')||'auto';}catch(e){}
+setTheme(t0,false);
+qa('.theme button').forEach(function(b){b.addEventListener('click',function(){setTheme(b.dataset.theme,true);});});
 })();
 """
 
@@ -568,7 +596,7 @@ def render_dashboard(report_html: str, data: dict | None = None) -> str:
     has_svg = "<svg class='netmap'" in "".join(views["map"])  # no drawing above the map's bus limit
     shown = [(key, label) for key, label, _ in VIEWS
              if key == "overview" or (views[key] and (key != "map" or has_svg))]
-    out = [p["head"].replace("</style>", DASH_CSS + "</style>", 1).replace("<body>", "<body class='dash v-overview'>", 1)]
+    out = [p["head"].replace("</style>", DASH_CSS + "</style>", 1).replace("</head>", THEME_BOOT + "</head>", 1).replace("<body>", "<body class='dash v-overview'>", 1)]
     out.append("<div class='app'><aside class='side'><div class='brand'>SCR-Screen<small>System strength dashboard</small></div>"
                "<div class='navrow'><nav class='nav' aria-label='Views'>")
     for key, label in shown:
@@ -579,9 +607,13 @@ def render_dashboard(report_html: str, data: dict | None = None) -> str:
                f"aria-controls='nav-sheet'><span>All {len(shown)} \u25be</span></button></div>"
                f"<div class='sfoot'>{p['version']}<br>Screening only. Not a substitute for "
                "interconnection studies.</div></aside><div class='main'>")
-    out.append(f"<div class='dtop'><div class='dhead'>{p['header']}<div class='dbtns'>"
+    out.append(f"<div class='dtop'><div class='dhead'>{p['header']}<div class='dright'>"
+               "<div class='theme' role='group' aria-label='Color theme'>"
+               "<button type='button' data-theme='auto' title='Follow the device setting'>Auto</button>"
+               "<button type='button' data-theme='light'>Light</button>"
+               "<button type='button' data-theme='dark'>Dark</button></div><div class='dbtns'>"
                "<button type='button' class='dbtn' data-act='print'>Print / PDF</button>"
-               "<button type='button' class='dbtn' data-act='csv'>Download CSV</button></div></div>"
+               "<button type='button' class='dbtn' data-act='csv'>Download CSV</button></div></div></div>"
                "<button type='button' class='ctlsum' id='ctl-sum' aria-expanded='false' aria-controls='dctl'>"
                "<span class='sv'></span><span class='ed'>Edit \u25be</span></button>"
                f"<div class='dctl' id='dctl'>{p['whatif']}</div></div>")
@@ -629,7 +661,7 @@ def render_dashboard(report_html: str, data: dict | None = None) -> str:
             inner += f"<div class='panel'><h2>About the live inputs</h2><div class='note'>{p['hint']}</div></div>"
         out.append(f"<section class='view' data-v='{key}'>{inner}</section>")
     out.append("</div>")
-    out.append(f"<div class='dfoot'>{p['disc']}</div></div></div>")
+    out.append(f"<div class='dfoot'>{p['disc']}</div><footer class='pfoot'>{suite_footer()}</footer></div></div>")
     cur_attr = {key: (" aria-current='page'" if key == "overview" else "") for key, _ in shown}
     sheet = "".join(f"<button type='button' data-view='{key}'{cur_attr[key]}>"
                     f"<span>{escape(label)}</span><span class='badge'></span></button>" for key, label in shown)
@@ -694,6 +726,7 @@ def _split(html: str) -> dict:
     sections_html = sections_html[:d0]
     disc = re.search(r"<div class='disc'>(.*?)</div>", tail, re.S).group(1)
     footer = tail[tail.index("<footer>"):] if "<footer>" in tail else ""
+    footer = re.sub(r"<footer class='suite'>.*?</footer>", "", footer, flags=re.S)  # shown once, at the foot of every view
     sections = []
     for chunk in sections_html.split("<h2>")[1:]:
         title = re.sub(r"<[^>]+>", "", chunk.split("</h2>", 1)[0]).strip()

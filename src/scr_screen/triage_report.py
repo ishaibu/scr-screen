@@ -12,7 +12,7 @@ from html import escape
 from pathlib import Path
 
 from . import __version__
-from .report import CSS, DISCLAIMER
+from .report import CSS, DISCLAIMER, suite_footer
 from .triage import NERC_EMT_2024, NERC_NOT_RULE_OUT, NERC_RULE, PRIORITY_NOTE, PRIORITY_RULES, USER_FIELDS, PoiTriage
 
 LEVEL_CLS = {1: "vw", 2: "wk", 3: "ok"}
@@ -67,7 +67,8 @@ def render_triage_html(items: list[PoiTriage], title: str, source: str, notes: l
     p.append(f"<div class='disc'><strong>Screening only.</strong> {DISCLAIMER} The EMT triage lists "
              "situations that call for an EMT study; it does not decide whether one is required. The "
              "transmission provider's requirements govern.</div>")
-    p.append(f"<footer>Reference: {escape(NERC_EMT_2024)}.</footer></div></body></html>")
+    p.append(f"<footer>Reference: {escape(NERC_EMT_2024)}.</footer>"
+             f"<footer class='suite'>{suite_footer()}</footer></div></body></html>")
     return "".join(p)
 
 
